@@ -1,78 +1,121 @@
-# CEO MODE
+<div align="center">
 
-**YOUR AMBITION. YOUR COMPANY. YOUR DECISIONS.**
+<img src="assets/banner.svg" alt="CEO MODE: AI-powered startup and leadership simulator" width="100%">
 
-CEO MODE is an AI-powered startup and leadership simulator. You found a fictional company, bring proposals to a
-board of five AI executives who analyse them independently (and disagree), make the final call, and watch a
-deterministic Python engine calculate the consequences.
+<br>
 
-> All companies, figures and outcomes are fictional simulation results based on simplified assumptions.
-> They are not predictions or advice about real businesses.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Storage-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-36-2EA44F?style=for-the-badge)
 
-## The problem
+**Found a company. Face your board. Make the call. Live with the numbers.**
 
-Everyone wants to be a CEO; few have felt what it's like when cash runs low, a competitor cuts prices by 35%, or the
-CFO and CMO want opposite things. CEO MODE lets people experience those decisions instead of reading about them.
+[The Experience](#the-experience) &nbsp;|&nbsp;
+[Features](#features) &nbsp;|&nbsp;
+[Quick Start](#quick-start) &nbsp;|&nbsp;
+[Demo](#five-step-demo) &nbsp;|&nbsp;
+[Architecture](#architecture) &nbsp;|&nbsp;
+[Financial Model](#financial-model)
 
-## Key features
+</div>
 
-- **Landing page, login/signup (bcrypt), one-click demo** with the NOVA TECH company.
-- **Onboarding**: CEO name, startup, industry (6), strategy (4). Starts with $50,000, 5 employees, 120 pilot customers, $8,000/month expenses. Runway is calculated: 6.2 months.
-- **Command Center**: 8 live metrics, 4 Plotly charts from stored history, next decision, board alerts, activity, missions, XP.
-- **Executive Board**: CFO, CTO, CMO, COO and Investor run concurrently and return Pydantic-validated positions (SUPPORT / OPPOSE / CAUTION). The board summary reports the vote split, disagreements, strongest financial objection, strongest growth argument, top risk, and the key question.
-- **Decision Center**: The Competitor Attack (plus follow-up scenarios), options A–E including a custom action, CEO approval, before/after table, line-by-line explanation, post-decision review.
-- **Crisis Room**: CTO resignation, funding rejection, product outage, each with 4 responses. All are playable and stored in history.
-- **Investor Pitch Room**: 5-dimension score, strengths, weaknesses, hard questions, improvements, verdict.
-- **CEO Report / Reality Check**: six trait scores from documented formulas, a rule-based personality type, best and worst decisions, mistakes, lessons.
-- **Levels, missions, achievements**: XP is awarded only for measurable milestones.
+---
 
-## Technology
+## Why CEO MODE?
 
-Python 3.11+ · Streamlit · Plotly · Pandas · SQLite (sqlite3) · Pydantic v2 · Groq Python SDK · python-dotenv · bcrypt · pytest.
+Everyone wants to be a CEO. Few have felt what it is like when **cash runs low**, a **competitor cuts prices by 35%**, or the **CFO and CMO want opposite things**.
 
-## Architecture
+CEO MODE lets you experience those decisions instead of reading about them. You found a fictional company, bring proposals to a board of five AI executives who analyse them independently, make the final call, and watch a deterministic Python engine calculate the consequences.
 
+> [!NOTE]
+> All companies, figures and outcomes are fictional simulation results based on simplified assumptions. They are not predictions or advice about real businesses.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### A board that argues
+Five executives with their own criteria. They disagree, and consensus is never forced.
+
+</td>
+<td width="33%" valign="top">
+
+### Numbers you can trust
+The engine calculates every outcome. The LLM never modifies financial state.
+
+</td>
+<td width="33%" valign="top">
+
+### Works offline
+No API key needed. Demo mode provides deterministic, role-specific executives.
+
+</td>
+</tr>
+</table>
+
+---
+
+## The Experience
+
+```mermaid
+flowchart LR
+    A([Found your company]) --> B[Command Center]
+    B --> C[Bring a proposal]
+    C --> D{{Board debates}}
+    D --> E{CEO decides}
+    E -- Approve --> F[Engine calculates]
+    E -- Reject --> B
+    F --> G[Board reviews the outcome]
+    G --> B
+    B --> H([CEO Report])
 ```
-app.py                 router + application shell (custom navigation, auth guard)
-views/                 one module per screen (not pages/, to avoid Streamlit auto-navigation)
-  decision_flow.py     shared proposal -> board -> approve -> engine -> outcome flow
-components/            styles (design system + CSS + SVG icons), sidebar, metric cards, charts, agent cards
-agents/                base_agent, cfo, cto, cmo, coo, investor, orchestrator, schemas
-engine/                assumptions (all tunable numbers), financial_model, simulation, scenarios, scoring, progression
-database/              connection (schema, transactions), repository (scoped queries), seed (demo)
-services/              auth_service, ai_service (Groq), game_service (use cases), report_service
-tests/                 engine, financial model, agents, database, and a headless end-to-end UI journey
-```
 
-The UI never computes outcomes. It calls `services/game_service.py`, which re-reads the authoritative state from
-SQLite, applies the action with `engine/simulation.py`, and persists everything in one transaction.
+### Your starting position
 
-## Multi-agent workflow
+| Cash | Team | Pilot customers | Monthly expenses | Runway |
+|:---:|:---:|:---:|:---:|:---:|
+| **$50,000** | **5** | **120** | **$8,000** | **6.2 months** |
 
-1. **Proposal**: the CEO picks an option (or describes a custom action) and gives reasoning.
-2. **Context**: the orchestrator builds a `BoardContext` with company state, scenario, proposal, and a **deterministic engine projection** (plus a do-nothing baseline), so every agent argues about the same real numbers.
-3. **Independent analysis**: five agents run concurrently in a thread pool, each with its own system prompt and evaluation criteria.
-4. **Validation**: output is validated by Pydantic (`position`, `reasoning`, `main_risk`, `recommendation`, `confidence_score` 0–100). Malformed JSON, timeouts, rate limits or API errors make **only that agent** fall back to its deterministic analysis, labelled `FALLBACK`.
-5. **Synthesis**: counts, disagreements, objections and the key question. Consensus is never forced.
-6. **CEO authority**: the CEO approves or rejects.
-7. **Post-decision review**: each executive comments on the engine's actual outcome.
+During onboarding you choose your CEO name, startup, one of **6 industries** and one of **4 strategies**.
 
-Responses are labelled **LIVE AI**, **DEMO SIMULATION** or **FALLBACK**. Demo responses are never presented as LLM output.
+### Meet your board
 
-## Financial model
+| Executive | Seat | 
+|---|---|
+| **CFO** | Finance |
+| **CTO** | Technology |
+| **CMO** | Marketing |
+| **COO** | Operations |
+| **Investor** | Capital and evidence |
 
-- Revenue = Customers × Average Revenue Per Customer (list price $25; month 1 is a free pilot)
-- Net burn = Monthly expenses − Revenue
-- Runway = Cash ÷ positive net burn. If burn ≤ 0, runway is shown as "Cash-flow positive" (no division by zero).
-- Cash after decision = Cash − immediate cost (+ explicitly labelled financing, such as a bridge loan with repayments)
-- Each month: churn (base + market pressure × (1 − mitigation) + quality, morale and overload penalties), organic growth, paid acquisition (CAC × market multiplier, diminishing returns above $10k), and price-cut switchers.
-- Product investments land partly one month later. Cost cuts are capped at 40% of expenses and reduce morale and quality.
-- Spending more than available cash is rejected. Reaching $0 marks the company **INSOLVENT** and blocks further play.
+Each returns a validated position: `SUPPORT`, `OPPOSE` or `CAUTION`. The board summary reports:
 
-All parameters are in `engine/assumptions.py`. The LLM never modifies financial state. Custom actions are mapped by
-Python onto approved parameter sets.
+- The vote split and disagreements
+- The strongest financial objection and the strongest growth argument
+- The top risk and the key question you need to answer
 
-## Setup (Windows PowerShell)
+---
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **Command Center** | 8 live metrics, 4 Plotly charts from stored history, next decision, board alerts, activity, missions and XP |
+| **Executive Board** | Five agents running concurrently, with Pydantic-validated positions |
+| **Decision Center** | The Competitor Attack and follow-up scenarios, options A to E including a custom action, CEO approval, before/after table, line-by-line explanation, post-decision review |
+| **Crisis Room** | CTO resignation, funding rejection and product outage, each with 4 playable responses stored in history |
+| **Investor Pitch Room** | 5-dimension score, strengths, weaknesses, hard questions, improvements and a verdict |
+| **CEO Report / Reality Check** | Six trait scores from documented formulas, rule-based personality type, best and worst decisions, mistakes and lessons |
+| **Progression** | Levels, missions and achievements, with XP awarded only for measurable milestones |
+| **Accounts** | Landing page, login and signup with bcrypt, one-click demo with the NOVA TECH company |
+
+---
+
+## Quick Start
+
+**Windows (PowerShell)**
 
 ```powershell
 python -m venv .venv
@@ -82,41 +125,191 @@ copy .env.example .env        # optional, for live AI
 streamlit run app.py
 ```
 
-## Groq setup
+**macOS / Linux**
 
-Put `GROQ_API_KEY=...` in `.env` (optionally `GROQ_MODEL`, default `llama-3.3-70b-versatile`) and restart.
-The key is read only by the Python backend. **Settings → Test Groq connection** verifies it. If the model is unavailable
-or the key is rejected, the app shows the configuration error and continues in demo mode.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # optional, for live AI
+streamlit run app.py
+```
 
-## Demo mode
+### Enable live AI with Groq (optional)
 
-With no key, everything works offline with deterministic, role-specific executives. Demo script:
+1. Add `GROQ_API_KEY=...` to `.env`.
+2. Optionally set `GROQ_MODEL` (default: `llama-3.3-70b-versatile`).
+3. Restart the app, then use **Settings > Test Groq connection** to verify.
 
-1. Landing → **EXPLORE DEMO** → NOVA TECH dashboard ($50,000 cash, $8,000/month expenses, 6.2 months runway, 120 customers).
-2. **Executive Board** → the default proposal is $20,000 of marketing → **Send proposal**.
-3. The CFO opposes, the CMO supports, the CTO and COO raise capacity concerns, and the Investor challenges the CEO for evidence. The board summary reads **BOARD IS SPLIT**.
-4. **Approve** → before/after: cash $50,000 → $26,425, customers 120 → 193, team overload warning.
-5. **Back to Command Center** → updated metrics and charts → **CEO Report**.
+The key is read only by the Python backend. If the model is unavailable or the key is rejected, the app shows the configuration error and continues in demo mode.
 
-Reset the demo in **Settings** (requires a confirmation checkbox).
+| Response label | Meaning |
+|---|---|
+| `LIVE AI` | Generated by the language model |
+| `DEMO SIMULATION` | Deterministic offline analysis, never presented as LLM output |
+| `FALLBACK` | One agent failed, so only that agent used its deterministic analysis |
 
-## Tests
+---
 
-```powershell
+## Five-Step Demo
+
+1. On the landing page, select **EXPLORE DEMO** to open the NOVA TECH dashboard.
+2. Open **Executive Board**. The default proposal is $20,000 of marketing. Select **Send proposal**.
+3. Watch the debate: the CFO opposes, the CMO supports, the CTO and COO raise capacity concerns, and the Investor asks for evidence. The verdict reads **BOARD IS SPLIT**.
+4. Select **Approve** and compare the results.
+5. Return to the **Command Center** to see updated charts, then open the **CEO Report**.
+
+| Metric | Before | After approval |
+|---|---:|---:|
+| Cash | $50,000 | **$26,425** |
+| Customers | 120 | **193** |
+| Warning | None shown | **Team overload** |
+
+Growth has a price. To start over, reset the demo in **Settings** (requires a confirmation checkbox).
+
+---
+
+## Architecture
+
+The UI never computes outcomes. It calls `services/game_service.py`, which re-reads the authoritative state from SQLite, applies the action with `engine/simulation.py`, and persists everything in one transaction.
+
+```mermaid
+flowchart TB
+    UI["Streamlit UI<br/>views + components"] --> GS["services/game_service.py"]
+    GS --> ENG["engine<br/>deterministic simulation"]
+    GS --> DB[("SQLite")]
+    GS --> ORC["agents/orchestrator"]
+    ORC --> BOARD["CFO | CTO | CMO | COO | Investor"]
+    BOARD -.-> GROQ["Groq API<br/>optional"]
+```
+
+### Inside a board meeting
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor CEO
+    participant O as Orchestrator
+    participant E as Engine
+    participant B as Five Agents
+    CEO->>O: Proposal and reasoning
+    O->>E: Project the proposal and a do-nothing baseline
+    E-->>O: Same real numbers for everyone
+    par Independent analysis
+        O->>B: BoardContext
+    end
+    B-->>O: Pydantic-validated positions
+    O-->>CEO: Vote split, objections, key question
+    CEO->>E: Approve
+    E-->>CEO: Actual outcome
+    B-->>CEO: Post-decision review
+```
+
+Each agent has its own system prompt and evaluation criteria. Output is validated for `position`, `reasoning`, `main_risk`, `recommendation` and `confidence_score` (0 to 100). Malformed JSON, timeouts, rate limits and API errors affect only the agent concerned.
+
+### Project layout
+
+```text
+app.py          Router and application shell (custom navigation, auth guard)
+views/          One module per screen
+  decision_flow.py   Proposal > board > approve > engine > outcome
+components/     Design system, CSS, SVG icons, sidebar, metric cards, charts, agent cards
+agents/         base_agent, cfo, cto, cmo, coo, investor, orchestrator, schemas
+engine/         assumptions, financial_model, simulation, scenarios, scoring, progression
+database/       connection (schema, transactions), repository (scoped queries), seed
+services/       auth_service, ai_service, game_service, report_service
+tests/          Engine, financial model, agents, database, end-to-end UI journey
+```
+
+### Technology
+
+| Layer | Tools |
+|---|---|
+| Interface | Streamlit, Plotly |
+| Logic and data | Python 3.11+, Pandas, SQLite (`sqlite3`) |
+| AI and validation | Groq Python SDK, Pydantic v2 |
+| Configuration and security | python-dotenv, bcrypt |
+| Testing | pytest, `streamlit.testing.AppTest` |
+
+---
+
+## Financial Model
+
+```text
+Revenue     = Customers x Average Revenue Per Customer
+Net burn    = Monthly expenses - Revenue
+Runway      = Cash / Net burn                  (when net burn is positive)
+Cash after  = Cash - Immediate cost            (+ labelled financing)
+```
+
+The list price is **$25**, and month 1 is a free pilot. If net burn is zero or negative, runway shows as **Cash-flow positive**. Financing, such as a bridge loan with repayments, is always labelled explicitly.
+
+### What happens each month
+
+```mermaid
+flowchart LR
+    S([Customers]) --> C["Lose: churn<br/>base, market pressure, mitigation,<br/>quality, morale, overload"]
+    S --> O["Gain: organic growth"]
+    S --> P["Gain: paid acquisition<br/>CAC x market multiplier"]
+    S --> W["Price-cut switchers"]
+    C --> N([Next month])
+    O --> N
+    P --> N
+    W --> N
+```
+
+| Rule | Effect |
+|---|---|
+| Paid acquisition | Diminishing returns above $10,000 |
+| Product investment | Lands partly one month later |
+| Cost cuts | Capped at 40% of expenses, and reduce morale and quality |
+| Overspending | Spending more than available cash is rejected |
+| Reaching $0 | Company is marked **INSOLVENT** and further play is blocked |
+
+All tunable parameters live in `engine/assumptions.py`. Custom actions are mapped by Python onto approved parameter sets.
+
+---
+
+## Testing
+
+```bash
 python -m pytest -q
 ```
 
-36 tests cover the formulas, the decision engine, persistence across restart, idempotent decisions, user isolation,
-auth hashing, agent failure and malformed output handling, demo mode without Groq, and a headless end-to-end UI journey
-(`streamlit.testing.AppTest`).
+**36 tests** cover the formulas, decision engine, persistence across restart, idempotent decisions, user isolation, password hashing, agent failure and malformed output, demo mode without Groq, and a headless end-to-end UI journey.
+
+---
 
 ## Screenshots
 
-_Add screenshots of the landing page, Command Center, Boardroom, before/after and CEO Report here._
+<!-- Add images to assets/screenshots/ and uncomment this block.
 
-## Limitations
+| Landing Page | Command Center |
+|:---:|:---:|
+| ![Landing page](assets/screenshots/landing.png) | ![Command Center](assets/screenshots/command-center.png) |
+
+| Boardroom | CEO Report |
+|:---:|:---:|
+| ![Boardroom](assets/screenshots/boardroom.png) | ![CEO Report](assets/screenshots/report.png) |
+-->
+
+_Screenshots coming soon._
+
+---
+
+## Current Limitations
 
 - Password recovery is not implemented (no email service).
 - One company per account.
-- The scenario sequence is short (3 scenarios, then the open-market scenario repeats).
+- The scenario sequence is short: 3 scenarios, then the open-market scenario repeats.
 - The Inter font loads from Google Fonts. Offline, the system sans-serif font is used.
+
+---
+
+<div align="center">
+
+**CEO MODE**
+
+The board has spoken. The decision is yours.
+
+</div>
